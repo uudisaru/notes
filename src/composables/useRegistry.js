@@ -1,4 +1,4 @@
-const REGISTRY_KEY = 'notes-app-registry'
+import { getAll, putAll } from './db.js'
 
 const DEFAULT_ENTRIES = [
   { id: '1', name: 'Alice Johnson', url: '/people/alice-johnson' },
@@ -15,12 +15,17 @@ const DEFAULT_ENTRIES = [
   { id: '12', name: 'Liam Patel', url: '/people/liam-patel' },
 ]
 
-function loadRegistry() {
-  try {
-    const raw = localStorage.getItem(REGISTRY_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
-  localStorage.setItem(REGISTRY_KEY, JSON.stringify(DEFAULT_ENTRIES))
+let registryCache = null
+
+async function loadRegistry() {
+  if (registryCache) return registryCache
+  const entries = await getAll('registry')
+  if (entries.length > 0) {
+    registryCache = entries
+    return entries
+  }
+  await putAll('registry', DEFAULT_ENTRIES)
+  registryCache = DEFAULT_ENTRIES
   return DEFAULT_ENTRIES
 }
 
@@ -32,7 +37,7 @@ export async function queryRegistry(query) {
   // Simulate network latency
   await new Promise(r => setTimeout(r, 120))
 
-  const entries = loadRegistry()
+  const entries = await loadRegistry()
   if (!query) return entries.slice(0, 8)
 
   const q = query.toLowerCase()

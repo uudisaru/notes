@@ -1,5 +1,7 @@
-import { createApp } from 'vue'
+import { createApp, Suspense, h } from 'vue'
 import App from './App.vue'
 import './style.css'
 
-createApp(App).mount('#app')
+createApp({
+  render: () => h(Suspense, null, { default: () => h(App) })
+}).mount('#app')

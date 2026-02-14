@@ -1,23 +1,23 @@
 import { ref, watch } from 'vue'
+import { getAll, putAll } from './db.js'
 
-const STORAGE_KEY = 'notes-app-data'
+const notes = ref([])
+const activeNoteId = ref(null)
 
-function loadNotes() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
-  return []
+let debounceTimer = null
+
+watch(notes, (val) => {
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    putAll('notes', JSON.parse(JSON.stringify(val)))
+  }, 300)
+}, { deep: true })
+
+async function initNotes() {
+  const stored = await getAll('notes')
+  notes.value = stored
+  activeNoteId.value = stored[0]?.id ?? null
 }
-
-function saveNotes(notes) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(notes))
-}
-
-const notes = ref(loadNotes())
-const activeNoteId = ref(notes.value[0]?.id ?? null)
-
-watch(notes, (val) => saveNotes(val), { deep: true })
 
 export function useNotes() {
   function createNote() {
@@ -59,5 +59,6 @@ export function useNotes() {
     deleteNote,
     updateNote,
     getActiveNote,
+    initNotes,
   }
 }

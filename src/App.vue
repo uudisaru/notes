@@ -23,7 +23,9 @@ import Sidebar from './components/Sidebar.vue'
 import NoteEditor from './components/NoteEditor.vue'
 import { useNotes } from './composables/useNotes.js'
 
-const { notes, activeNoteId, createNote, deleteNote, updateNote, getActiveNote } = useNotes()
+const { notes, activeNoteId, createNote, deleteNote, updateNote, getActiveNote, initNotes } = useNotes()
+
+await initNotes()
 
 const activeNote = computed(() => getActiveNote())
 
