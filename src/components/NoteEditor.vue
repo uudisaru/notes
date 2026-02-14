@@ -52,6 +52,7 @@ import Underline from '@tiptap/extension-underline'
 import Placeholder from '@tiptap/extension-placeholder'
 import Mention from '@tiptap/extension-mention'
 import suggestion from './suggestion.js'
+import companySuggestion from './companySuggestion.js'
 
 const props = defineProps({
   note: { type: Object, default: null },
@@ -84,20 +85,37 @@ const CustomMention = Mention.extend({
   },
 })
 
-// Mention.configure({
-//  suggestions: [
-//    {
-//      char: '@',
-//      // Other options of the Suggestion utility
-//    },
-//    {
-//      char: '#',
-//      // Other options of the Suggestion utility
-//    },
-//  ],
-//})
 const MentionConfigured = CustomMention.configure({
   suggestion,
+})
+
+const CompanyMention = Mention.extend({
+  name: 'companyMention',
+
+  addAttributes() {
+    return {
+      id: { default: null },
+      label: { default: null },
+      url: { default: null },
+    }
+  },
+  renderHTML({ HTMLAttributes }) {
+    const url = HTMLAttributes.url || `/companies/${HTMLAttributes.label?.toLowerCase().replace(/\s+/g, '-')}`
+    return [
+      'a',
+      {
+        class: 'company-mention',
+        href: url,
+        'data-company-id': HTMLAttributes.id,
+      },
+      `#${HTMLAttributes.label ?? HTMLAttributes.id}`,
+    ]
+  },
+  parseHTML() {
+    return [{ tag: 'a.company-mention[data-company-id]' }]
+  },
+}).configure({
+  suggestion: companySuggestion,
 })
 
 const editor = useEditor({
@@ -112,9 +130,10 @@ const editor = useEditor({
     }),
     Underline,
     Placeholder.configure({
-      placeholder: 'Start writing... Use @ to mention someone.',
+      placeholder: 'Start writing... Use @ to mention someone, # to mention a company.',
     }),
     MentionConfigured,
+    CompanyMention,
   ],
   onUpdate: ({ editor }) => {
     emit('update:content', editor.getHTML())
@@ -427,6 +446,21 @@ function formatDate(ts) {
 
 .prose-editor a.mention:hover {
   background: rgba(180, 71, 42, 0.18);
+}
+
+.prose-editor a.company-mention {
+  background: var(--company-mention-bg);
+  color: var(--company-mention-color);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.prose-editor a.company-mention:hover {
+  background: rgba(42, 120, 180, 0.18);
 }
 
 .prose-editor hr {

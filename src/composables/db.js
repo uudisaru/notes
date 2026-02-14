@@ -1,5 +1,5 @@
 const DB_NAME = 'notes-app'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 let dbPromise = null
 
@@ -14,6 +14,9 @@ export function openDB() {
       }
       if (!db.objectStoreNames.contains('registry')) {
         db.createObjectStore('registry', { keyPath: 'id' })
+      }
+      if (!db.objectStoreNames.contains('companies')) {
+        db.createObjectStore('companies', { keyPath: 'id' })
       }
     }
     req.onsuccess = () => resolve(req.result)
